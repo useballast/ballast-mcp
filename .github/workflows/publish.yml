@@ -1,0 +1,54 @@
+# Publishes a release when a version tag is pushed:
+#   1. bump "version" in package.json and server.json (both places in server.json)
+#   2. git tag v1.2.0 && git push origin v1.2.0
+# npm uses trusted publishing (no token: set it up once on npmjs.com, package settings,
+# Trusted publishing, GitHub Actions, useballast/ballast-mcp, workflow publish.yml).
+# The MCP Registry uses GitHub OIDC, which proves the org namespace io.github.useballast/*.
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Check the tag matches the versions
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG=$(node -p "require('./package.json').version")
+          SRV=$(node -p "require('./server.json').version")
+          NPM=$(node -p "require('./server.json').packages?.[0]?.version ?? ''")
+          echo "tag $TAG, package.json $PKG, server.json $SRV, server.json npm $NPM"
+          [ "$TAG" = "$PKG" ] && [ "$TAG" = "$SRV" ] && [ "$TAG" = "$NPM" ] || { echo "Versions don't match the tag."; exit 1; }
+
+      - run: npm ci
+
+      - name: Publish to npm
+        run: |
+          if npm view "@useballast/mcp@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
+            echo "Already on npm, skipping."
+          else
+            npm publish --access public --provenance
+          fi
+
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+
+      - name: Publish to the MCP Registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
