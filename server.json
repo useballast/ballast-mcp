@@ -14,5 +14,23 @@
       "type": "streamable-http",
       "url": "https://ballast.to/api/mcp"
     }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@useballast/mcp",
+      "version": "1.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "BALLAST_API_KEY",
+          "description": "Your Ballast API key (starts with bl_). Create one in Ballast under Settings > API keys.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
   ]
 }

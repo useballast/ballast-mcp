@@ -7,8 +7,8 @@ Ballast MCP Server
 Model Context Protocol implementation for Ballast (https://ballast.to)
 
 Usage:
-  BALLAST_API_KEY=bl_... npx -y github:useballast/ballast-mcp
-  npx -y github:useballast/ballast-mcp --key bl_... [--toolset full]
+  BALLAST_API_KEY=bl_... npx -y @useballast/mcp
+  npx -y @useballast/mcp --key bl_... [--toolset full]
 
 Clients that support remote servers can skip this and connect to
 https://ballast.to/api/mcp directly.

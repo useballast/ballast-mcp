@@ -19,7 +19,7 @@ startCommand:
   command: "npx"
   args:
     - "-y"
-    - "github:useballast/ballast-mcp"
+    - "@useballast/mcp"
     - "--key"
     - "${config.apiKey}"
     - "--toolset"

@@ -12,7 +12,7 @@ The official [Model Context Protocol](https://modelcontextprotocol.io) server fo
 
 This repository is a small stdio bridge to the hosted server, for clients that only run local servers. If your client supports remote servers, connect to the hosted URL directly and skip the install.
 
-> **Note:** the npm package named `ballast-mcp` is not ours. It is an unrelated project. Install this server from GitHub as shown below, or use the hosted URL.
+> **Note:** the npm package named `ballast-mcp` is not ours. It is an unrelated project. Install ours as `@useballast/mcp`, or use the hosted URL.
 
 ---
 
@@ -56,7 +56,7 @@ In `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
   "mcpServers": {
     "ballast": {
       "command": "npx",
-      "args": ["-y", "github:useballast/ballast-mcp"],
+      "args": ["-y", "@useballast/mcp"],
       "env": { "BALLAST_API_KEY": "bl_your_key" }
     }
   }

@@ -1,5 +1,5 @@
 {
-  "name": "ballast-mcp",
+  "name": "@useballast/mcp",
   "version": "1.1.0",
   "description": "Official MCP server for Ballast cold email: a stdio bridge to the hosted server at https://ballast.to/api/mcp for campaigns, domains, mailboxes, leads and replies.",
   "main": "bin/index.mjs",
@@ -11,15 +11,17 @@
     "start": "node bin/index.mjs"
   },
   "keywords": [
+    "ai-agent",
+    "ballast",
+    "claude",
+    "cold-email",
+    "cursor",
+    "email-deliverability",
     "mcp",
     "mcp-server",
     "model-context-protocol",
-    "ballast",
-    "cold-email",
-    "email-deliverability",
-    "claude",
-    "cursor",
-    "ai-agent"
+    "outreach",
+    "sales"
   ],
   "author": "Ballast (https://ballast.to)",
   "license": "MIT",
@@ -37,5 +39,15 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "mcpName": "io.github.useballast/ballast-mcp",
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }
