@@ -3,7 +3,7 @@
   "name": "io.github.useballast/ballast-mcp",
   "title": "Ballast",
   "description": "Official Ballast MCP server: cold email campaigns, domain checks, mailboxes, leads and replies.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "websiteUrl": "https://ballast.to/docs/mcp",
   "repository": {
     "url": "https://github.com/useballast/ballast-mcp",
@@ -19,7 +19,7 @@
     {
       "registryType": "npm",
       "identifier": "@useballast/mcp",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "transport": {
         "type": "stdio"
       },
