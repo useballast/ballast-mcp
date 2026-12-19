@@ -10,15 +10,17 @@ startCommand:
     properties:
       apiKey:
         type: string
-        description: "Your Ballast API Key (starts with bl_). Generate one at https://ballast.to/settings/api-keys"
+        description: "Your Ballast API Key (starts with bl_). Create one in Ballast under Settings > API keys"
       toolset:
         type: string
         enum: ["core", "full"]
         default: "core"
-        description: "Tool set to load: 'core' (30 essential tools) or 'full' (all 92 tools)."
+        description: "Tool set to load: 'core' (29 tools) or 'full' (every tool)."
   command: "npx"
   args:
     - "-y"
-    - "ballast-mcp"
+    - "github:useballast/ballast-mcp"
     - "--key"
     - "${config.apiKey}"
+    - "--toolset"
+    - "${config.toolset}"

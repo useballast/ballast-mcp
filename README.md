@@ -1,154 +1,97 @@
 # Ballast MCP Server
 
 [![Ballast - Cold Email MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/useballast/ballast-mcp/badges/score.svg)](https://glama.ai/mcp/servers/useballast/ballast-mcp)
-[![Protocol](https://img.shields.io/badge/MCP-Protocol_2026-orange.svg)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Official [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server implementation for **[Ballast](https://ballast.to)** — connect AI agents to manage cold email campaigns, deliverability warmup, lead lists, and inbox replies.
+The official [Model Context Protocol](https://modelcontextprotocol.io) server for **[Ballast](https://ballast.to)**, cold email software priced by emails sent. Connect Claude, ChatGPT, Cursor or any MCP client to your Ballast workspace to check domains, build and launch campaigns, and read and answer replies.
 
-This repository contains the standalone MCP server package that runs locally via standard I/O (stdio) and connects AI assistants (Claude Desktop, Cursor, Claude Code, Zed, etc.) to your Ballast workspace.
+- **Hosted server:** `https://ballast.to/api/mcp` (Streamable HTTP, OAuth or API key)
+- **Setup guide for every client:** [ballast.to/docs/mcp](https://ballast.to/docs/mcp)
+- **What it can do, with examples:** [ballast.to/cold-email-mcp-server](https://ballast.to/cold-email-mcp-server)
+- **Listed in:** [Claude's connector directory](https://claude.ai/directory/ballast-to), [ChatGPT's app directory](https://chatgpt.com/plugins/plugin_asdk_app_6ae6083d11148191bf5984109fc0a569), the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=ballast) as `io.github.useballast/ballast-mcp`
 
----
+This repository is a small stdio bridge to the hosted server, for clients that only run local servers. If your client supports remote servers, connect to the hosted URL directly and skip the install.
 
-## Features
-
-- **Deliverability & DNS Diagnostics**: Inspect secondary domains for SPF, DKIM, DMARC alignment, MX configuration, and blacklist health.
-- **Campaign & Sequence Management**: Build multi-step outbound sequences, set A/B variants, configure sending delays, and verify launch checklists.
-- **Automated Bounce Circuit Breakers**: Monitor campaign placement rates and pause sends if bounce rate thresholds are crossed.
-- **Unified Inbox (Unibox)**: Read and summarize customer email threads, check sentiment classification, and draft human-confirmed replies.
-- **Safe by Default**: Destructive operations (launching campaigns, sending emails, deleting data) require explicit two-step confirmation with a 10-minute HMAC token.
+> **Note:** the npm package named `ballast-mcp` is not ours. It is an unrelated project. Install this server from GitHub as shown below, or use the hosted URL.
 
 ---
 
-## Installation & Setup
+## Connect
 
-### Requirements
-- Node.js >= 18.0.0
-- A Ballast workspace API key from **[Settings > API Keys](https://ballast.to/settings/api-keys)** (starts with `bl_`).
+You need a Ballast workspace. Create an API key in Ballast under **Settings > API keys** (it starts with `bl_`), or sign in with OAuth where your client supports it.
 
-### Run via npx (Recommended)
-You can run the server directly without manual installation:
-```bash
-BALLAST_API_KEY="bl_your_key_here" npx -y ballast-mcp
-```
+### Claude (claude.ai and Claude Desktop)
 
-### Install from Source
-```bash
-git clone https://github.com/useballast/ballast-mcp.git
-cd ballast-mcp
-npm install
-npm start
-```
+Add Ballast from [Claude's connector directory](https://claude.ai/directory/ballast-to), or add a custom connector with the URL `https://ballast.to/api/mcp`. You sign in to Ballast and pick a workspace. No API key needed.
 
----
+### ChatGPT
 
-## Client Configuration
-
-### Claude Desktop
-Add Ballast to your `claude_desktop_config.json`:
-- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
-
-```json
-{
-  "mcpServers": {
-    "ballast": {
-      "command": "npx",
-      "args": ["-y", "ballast-mcp"],
-      "env": {
-        "BALLAST_API_KEY": "bl_your_api_key_here"
-      }
-    }
-  }
-}
-```
-
----
-
-### Cursor
-Add to `~/.cursor/mcp.json` (or your project's `.cursor/mcp.json`):
-
-```json
-{
-  "mcpServers": {
-    "ballast": {
-      "command": "npx",
-      "args": ["-y", "ballast-mcp"],
-      "env": {
-        "BALLAST_API_KEY": "bl_your_api_key_here"
-      }
-    }
-  }
-}
-```
-
----
+Add the [Ballast app](https://chatgpt.com/plugins/plugin_asdk_app_6ae6083d11148191bf5984109fc0a569) and sign in to Ballast.
 
 ### Claude Code
-```bash
-claude mcp add --transport stdio ballast -- npx -y ballast-mcp --key=bl_your_api_key_here
-```
-
-*(Note: For clients that support remote Streamable HTTP directly, you can also use `--transport http ballast https://ballast.to/api/mcp --header "Authorization: Bearer bl_..."`)*
-
----
-
-## Tools Reference
-
-The server implements 30 core tools organized by functional area:
-
-| Tool | Category | Description |
-| :--- | :--- | :--- |
-| `whoami` | Workspace | Get authenticated user, active workspace, and permission role. |
-| `get_overview` | Workspace | Workspace-wide aggregate totals and trends across all campaigns (sends, replies, sentiment, bounces). |
-| `get_billing` | Workspace | Plan details, sending allowances, dedicated IPs, and usage limits. |
-| `check_domain` | Domains | Live DNS & deliverability diagnostics on any domain without adding it. |
-| `list_domains` | Domains | List connected sending domains with deliverability scores and verification status. |
-| `add_domain` | Domains | Connect and register a new sending domain to the workspace. |
-| `list_mailboxes` | Mailboxes | List connected Google Workspace and Microsoft 365 mailboxes with daily limits. |
-| `add_mailbox` | Mailboxes | Connect an external mailbox for outbound outreach. |
-| `list_leads` | Leads | Search and filter contacts in your workspace. |
-| `import_leads` | Leads | Import lead contacts with custom variables and tag assignment. |
-| `list_lead_lists` | Leads | List organized lead segments and member counts. |
-| `add_suppressions` | Leads | Add email addresses or root domains to workspace-wide do-not-contact lists. |
-| `list_campaigns` | Campaigns | List outbound sequences with sending schedules and statuses. |
-| `create_campaign` | Campaigns | Create a new cold email campaign. |
-| `get_campaign` | Campaigns | Retrieve campaign settings, step variants, and assigned mailboxes. |
-| `update_campaign` | Campaigns | Update campaign schedule, daily quotas, or track settings. |
-| `set_sequence` | Campaigns | Configure sequence steps, delays, subject lines, and body copy. |
-| `write_sequence` | Campaigns | Generate or polish multi-step sequence copy using AI. |
-| `add_leads_to_campaign` | Campaigns | Enroll lead segments into an active sequence. |
-| `preview_campaign` | Campaigns | Preview lead send distribution across mailboxes and first send timings. |
-| `get_launch_checklist` | Campaigns | Check domain alignment, sender warmup, and lead hygiene before launch. |
-| `launch_campaign` | Campaigns | Launch sequence sending (*requires confirm token*). |
-| `pause_campaign` | Campaigns | Immediately pause sending for a campaign. |
-| `get_campaign_stats` | Campaigns | Daily time-series email metrics for a campaign or all campaigns over time. |
-| `get_campaign_analytics` | Campaigns | Granular performance breakdown across email providers (Google, Microsoft), mailboxes, and sentiment. |
-| `get_unibox_filters` | Unibox | Retrieve unified inbox filter presets and label counts. |
-| `list_threads` | Unibox | List incoming recipient replies and conversation threads. |
-| `get_thread` | Unibox | Inspect full thread message history, headers, and lead details. |
-| `send_reply` | Unibox | Send an email reply from the thread's assigned mailbox (*requires confirm token*). |
-| `label_thread` | Unibox | Apply sentiment labels (Interested, Meeting Booked, Not Interested, Out of Office). |
-
----
-
-## Safety: Two-Step Confirmations
-
-To prevent inadvertent mass sends or data deletion:
-1. When calling `launch_campaign`, `send_reply`, or deletion tools without a `confirm_token`, the server generates a dry-run preview describing the exact outcome (e.g. *"Will send 320 emails across 6 mailboxes"*) and issues an HMAC token.
-2. The AI presents the preview to the user.
-3. The action executes only when the user approves and the AI passes the `confirm_token`.
-
----
-
-## Development
 
 ```bash
-git clone https://github.com/useballast/ballast-mcp.git
-cd ballast-mcp
-npm install
-npm test # or npm start
+claude mcp add --transport http ballast https://ballast.to/api/mcp --header "Authorization: Bearer bl_your_key"
 ```
+
+### Cursor
+
+In `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
+
+```json
+{
+  "mcpServers": {
+    "ballast": {
+      "url": "https://ballast.to/api/mcp",
+      "headers": { "Authorization": "Bearer bl_your_key" }
+    }
+  }
+}
+```
+
+### Clients that only run local (stdio) servers
+
+```json
+{
+  "mcpServers": {
+    "ballast": {
+      "command": "npx",
+      "args": ["-y", "github:useballast/ballast-mcp"],
+      "env": { "BALLAST_API_KEY": "bl_your_key" }
+    }
+  }
+}
+```
+
+The bridge forwards every call to `https://ballast.to/api/mcp` with your key and reads the tool list from it, so it always has the current tools. Requires Node.js 18 or newer.
+
+| Setting | Flag | Environment variable | Default |
+| :--- | :--- | :--- | :--- |
+| API key | `--key bl_...` | `BALLAST_API_KEY` | none |
+| Toolset | `--toolset full` | `BALLAST_TOOLSET` | `core` |
+| Server URL | | `BALLAST_MCP_URL` | `https://ballast.to/api/mcp` |
+
+---
+
+## Tools
+
+The server loads the **core** toolset by default: 29 tools that cover a campaign from domain check to replies. Ask for the **full** toolset (`?toolset=full` on the URL, the header `x-ballast-toolset: full`, or `--toolset full` here) for every tool, including automations, the pipeline, lead finder, webhooks and settings. The full list is on [ballast.to/docs/mcp](https://ballast.to/docs/mcp).
+
+| Area | Core tools |
+| :--- | :--- |
+| Workspace | `whoami`, `get_billing`, `get_overview` |
+| Domains and mailboxes | `check_domain`, `list_domains`, `add_domain`, `list_mailboxes` |
+| Leads | `import_leads`, `list_leads`, `list_lead_lists`, `add_suppressions` |
+| Campaigns | `list_campaigns`, `create_campaign`, `get_campaign`, `update_campaign`, `set_sequence`, `write_sequence`, `add_leads_to_campaign`, `preview_campaign`, `get_launch_checklist`, `launch_campaign`, `pause_campaign`, `get_campaign_stats`, `get_campaign_analytics` |
+| Replies | `get_inbox_filters`, `list_threads`, `get_thread`, `send_reply`, `label_thread` |
+
+## Confirmations
+
+Tools that send email, import leads or delete data run in two steps. The first call changes nothing: it returns a preview of what will happen (for example, how many leads a launch will email, from which mailboxes and when the first email goes out) and a `confirm_token`. Your assistant shows you the preview, and only a second call with that token, made after you agree, runs it. Tokens expire after 10 minutes and only work for the same tool, workspace and input.
+
+## About Ballast
+
+Ballast is cold email software with unlimited mailboxes and seats, warmup on every mailbox, a shared inbox for replies and inbox placement tests on every plan, from $29 a month for 20,000 emails. See [ballast.to/pricing](https://ballast.to/pricing).
 
 ## License
 
